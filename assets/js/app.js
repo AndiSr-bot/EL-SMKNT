@@ -268,14 +268,44 @@ window.App = (function () {
     } catch (e) { /* audio not supported */ }
   }
 
-  /* Read English text aloud */
+  /* Read English text aloud.
+     Devices ship many English voices, including novelty or robotic ones
+     (e.g. macOS "Albert", "Bubbles", "Zarvox"). Pick the most natural one. */
+  const NOVELTY_VOICES = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|rocko|eddy|flo|reed|sandy|shelley)\b/i;
+  const PREFERRED_VOICES = [
+    [/(natural|neural|premium|enhanced)/i, 100],
+    [/^google us english/i, 90],
+    [/^microsoft (aria|jenny|guy|ava|andrew|emma|brian)/i, 85],
+    [/^(samantha|ava|allison|susan|nicky|zoe|tom|evan|alex)\b/i, 80],
+    [/^google uk english/i, 70],
+    [/^microsoft (zira|david|mark)/i, 60],
+    [/^(daniel|karen|moira|tessa|serena|kate|oliver)\b/i, 50]
+  ];
+  let bestVoice = null;
+
+  function scoreVoice(v) {
+    if (!/^en/i.test(v.lang) || NOVELTY_VOICES.test(v.name)) return -1;
+    let score = /en[-_]US/i.test(v.lang) ? 10 : 5;
+    for (const [re, pts] of PREFERRED_VOICES) if (re.test(v.name)) { score += pts; break; }
+    return score;
+  }
+
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    let best = null, bestScore = -1;
+    voices.forEach(v => { const s = scoreVoice(v); if (s > bestScore) { best = v; bestScore = s; } });
+    bestVoice = best;
+  }
+
   function speak(text) {
     if (!('speechSynthesis' in window)) { toast(t('tts.unsupported'), '🔇'); return; }
     window.speechSynthesis.cancel();
+    if (!bestVoice) pickVoice();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = .9;
-    const v = window.speechSynthesis.getVoices().find(v => /en[-_]US/i.test(v.lang));
-    if (v) u.voice = v;
+    u.lang = bestVoice ? bestVoice.lang : 'en-US';
+    u.rate = .92;
+    if (bestVoice) u.voice = bestVoice;
     window.speechSynthesis.speak(u);
   }
 
@@ -665,7 +695,11 @@ window.App = (function () {
     window.addEventListener('beforeunload', e => {
       if (guard && guard()) { e.preventDefault(); e.returnValue = ''; }
     });
-    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+    if ('speechSynthesis' in window) {
+      pickVoice();
+      if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+      else window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
     resolve();
     if (!state.student) showIdentity(true);
   }
