@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Descriptive Text Explorer • English Grade XI SMK</title>
+  <meta name="description" content="Interactive Descriptive Text learning media for SMK students: lessons, games, practice questions, and a TKA simulation." />
+  <meta name="theme-color" content="#5b47e0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container">
+      <a class="brand" href="#/">
+        <span class="brand-logo" aria-hidden="true">🎓</span>
+        <span class="brand-text">
+          <span class="brand-title">Descriptive Text Explorer</span>
+          <span class="brand-sub" id="brand-sub">English • Grade XI SMK</span>
+        </span>
+      </a>
+      <nav class="top-nav" id="top-nav" aria-label="Main menu"></nav>
+      <div class="header-right">
+        <span class="xp-pill" id="xp-pill" title="Experience points (XP)">⭐ <span id="xp-value">0</span> XP</span>
+        <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Switch language">
+          <button type="button" data-l="en">EN</button>
+          <button type="button" data-l="id">ID</button>
+        </div>
+        <button class="icon-btn" id="sound-btn" title="Sound on/off" aria-label="Sound on/off">🔊</button>
+        <a class="avatar-btn" href="#/rapor" id="avatar-btn" title="My report">
+          <span class="avatar" id="avatar-ico">🙂</span>
+          <span class="avatar-name" id="avatar-name">Student</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app" tabindex="-1"></main>
+
+  <footer class="app-footer" id="app-footer">
+    Descriptive Text Explorer • English learning media for Grade XI SMK • Progress is saved automatically on this device
+  </footer>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Bottom menu"></nav>
+  <div class="toast-wrap" id="toasts" aria-live="polite"></div>
+  <canvas id="confetti"></canvas>
+
+  <!-- Load order matters: data first, then the features -->
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/illustrations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/materi.js"></script>
+  <script src="assets/js/games.js"></script>
+  <script src="assets/js/latihan.js"></script>
+  <script>App.start();</script>
+</body>
+</html>
