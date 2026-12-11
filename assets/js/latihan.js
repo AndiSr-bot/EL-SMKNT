@@ -4,7 +4,7 @@
    - TKA Simulation           : exam mode (timer, question grid, "not sure" flag)
    ===================================================================== */
 (function () {
-  const { D, esc, sfx, confetti, toast, LETTERS, t } = App;
+  const { D, esc, sfx, confetti, toast, LETTERS, t, tr, trUI, trData } = App;
 
   function message(score) {
     if (score === 100) return [t('q.msg100'), t('q.sub100')];
@@ -39,11 +39,11 @@
     }).join('');
   }
 
-  function intro(el, key, quiz, rules, onStart) {
+  function intro(el, key, quiz, rules, rulesTr, onStart) {
     const mod = App.moduleById(key);
     const rec = App.state.quiz[key];
     el.innerHTML = `
-      ${App.pageHead(mod, quiz.subtitle)}
+      ${App.pageHead(mod, quiz.subtitle, trData(quiz.subtitle))}
       <div class="card pad-lg lesson" style="max-width:720px">
         <div class="row" style="gap:20px;align-items:center">
           <div style="font-size:4rem;line-height:1">${quiz.icon}</div>
@@ -52,7 +52,8 @@
             <div class="row"><span class="chip">${t('q.count', { n: quiz.questions.length })}</span>${rec.attempts ? `<span class="chip green">${t('q.best', { n: rec.best })}</span><span class="chip gray">${t('q.taken', { n: rec.attempts })}</span>` : `<span class="chip amber">${t('q.notTaken')}</span>`}</div>
           </div>
         </div>
-        <ul style="margin:20px 0;padding-left:20px;display:grid;gap:6px">${rules.map(r => `<li>${r}</li>`).join('')}</ul>
+        <ul style="margin:20px 0 10px;padding-left:20px;display:grid;gap:6px">${rules.map(r => `<li>${r}</li>`).join('')}</ul>
+        <div style="margin-bottom:20px">${tr(...rulesTr.map(r => r && `• ${r}`))}</div>
         <button class="btn btn-primary btn-block" id="start">${rec.attempts ? t('q.retry') : t('q.start')}</button>
       </div>`;
     el.querySelector('#start').addEventListener('click', () => { sfx('click'); onStart(); });
@@ -74,7 +75,7 @@
         function show() {
           const q = qs[i];
           el.innerHTML = `
-            ${App.pageHead(mod, quiz.subtitle)}
+            ${App.pageHead(mod, quiz.subtitle, trData(quiz.subtitle))}
             <div class="card pad-lg lesson" style="max-width:820px">
               <div class="quiz-top">
                 <span class="quiz-count">${t('q.question')} ${i + 1}/${qs.length}</span>
@@ -83,7 +84,7 @@
               </div>
               <span class="chip">${esc(q.label || '')}</span>
               ${q.passage ? `<div class="passage" style="margin-top:12px"><div class="p-title">📄 ${esc(q.passageTitle || t('q.read'))}</div>${esc(q.passage)}</div>` : ''}
-              <div class="q-text">${esc(q.question)}</div>
+              <div class="q-text">${esc(q.question)} ${tr(trData(q.question))}</div>
               <div class="options">${q.options.map((o, j) => `<button class="option" data-j="${j}"><span class="letter">${LETTERS[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>
               <div id="fb"></div>
             </div>`;
@@ -118,7 +119,7 @@
           const [title, sub] = message(score);
           if (score >= 80) { confetti(); sfx('win'); }
           el.innerHTML = `
-            ${App.pageHead(mod, quiz.subtitle)}
+            ${App.pageHead(mod, quiz.subtitle, trData(quiz.subtitle))}
             <div class="card pad-lg result-hero lesson">
               ${App.ring(score, score, t('q.score'), 150, score >= 80 ? 'var(--green)' : score >= 60 ? 'var(--amber)' : 'var(--red)')}
               ${App.stars(score >= 90 ? 3 : score >= 60 ? 2 : 1)}
@@ -139,7 +140,8 @@
         show();
       }
 
-      intro(el, key, quiz, [t('q.rule1'), t('q.rule2'), t('q.rule3'), t('q.rule4')], begin);
+      const ruleKeys = ['q.rule1', 'q.rule2', 'q.rule3', 'q.rule4'];
+      intro(el, key, quiz, ruleKeys.map(k => t(k)), ruleKeys.map(k => trUI(k)), begin);
     };
   }
 
@@ -245,14 +247,14 @@
         back.className = 'modal-back';
         back.innerHTML = `
           <div class="modal" role="dialog" aria-modal="true">
-            <div class="modal-head"><div class="m-emoji">📝</div><h2>${t('tka.confirmTitle')}</h2><p>${t('tka.confirmSub')}</p></div>
+            <div class="modal-head"><div class="m-emoji">📝</div><h2>${t('tka.confirmTitle')}</h2><p>${t('tka.confirmSub')} ${tr(trUI('tka.confirmSub'))}</p></div>
             <div class="modal-body">
               <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
                 <div class="stat" style="justify-content:center;flex-direction:column">${qs.length - empty}<small>${t('tka.cAnswered')}</small></div>
                 <div class="stat" style="justify-content:center;flex-direction:column">${empty}<small>${t('tka.cEmpty')}</small></div>
                 <div class="stat" style="justify-content:center;flex-direction:column">${unsure}<small>${t('tka.cUnsure')}</small></div>
               </div>
-              ${empty ? `<div class="feedback info"><strong>${t('tka.emptyWarn', { n: empty })}</strong>${t('tka.emptyWarnSub')}</div>` : ''}
+              ${empty ? `<div class="feedback info"><strong>${t('tka.emptyWarn', { n: empty })}</strong>${t('tka.emptyWarnSub')} ${tr(`<b>${trUI('tka.emptyWarn', { n: empty })}</b>`, trUI('tka.emptyWarnSub'))}</div>` : ''}
               <div class="row" style="margin-top:16px">
                 <button class="btn btn-ghost" id="no" style="flex:1">${t('tka.checkAgain')}</button>
                 <button class="btn btn-pink" id="yes" style="flex:1">${t('tka.yes')}</button>
@@ -285,7 +287,7 @@
         });
 
         el.innerHTML = `
-          ${App.pageHead(mod, quiz.subtitle)}
+          ${App.pageHead(mod, quiz.subtitle, trData(quiz.subtitle))}
           <div class="grid grid-2">
             <div class="card pad-lg result-hero lesson">
               ${App.ring(score, score, t('tka.score'), 150, score >= 80 ? 'var(--green)' : score >= 60 ? 'var(--amber)' : 'var(--red)')}
@@ -314,7 +316,8 @@
       render();
     }
 
-    intro(el, 'tka', quiz, [t('tka.rule1', { m: minutes }), t('tka.rule2'), t('tka.rule3'), t('tka.rule4'), t('tka.rule5')], begin);
+    const ruleKeys = ['tka.rule1', 'tka.rule2', 'tka.rule3', 'tka.rule4', 'tka.rule5'];
+    intro(el, 'tka', quiz, ruleKeys.map(k => t(k, { m: minutes })), ruleKeys.map(k => trUI(k, { m: minutes })), begin);
 
     return () => { clearInterval(timer); App.setGuard(null); };
   });

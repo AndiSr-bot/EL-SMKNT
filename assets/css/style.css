@@ -357,6 +357,27 @@ main.container { padding-top: 20px; padding-bottom: 110px; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); font-weight: 700; }
 .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); }
 
+/* ---------- "SEE TRANSLATION" BUTTON ---------- */
+.tr { display: inline; }
+.tr-btn {
+  display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; margin: 2px 0;
+  border: 1px solid #d9d3ff; background: var(--primary-soft); color: var(--primary); cursor: pointer;
+  font: 800 .74rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; font-style: normal;
+  padding: 4px 10px; border-radius: 999px; white-space: nowrap; transition: background .15s, color .15s;
+}
+.tr-btn:hover, .tr-btn[aria-expanded="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+.tr-btn:focus-visible { outline: 3px solid var(--primary-2); outline-offset: 2px; }
+.tr-box {
+  display: block; margin-top: 8px; padding: 10px 12px; border-radius: 12px; text-align: left;
+  background: #fff; border: 1px dashed var(--primary-2); color: var(--ink-2);
+  font: 600 .92rem/1.55 var(--font-body); letter-spacing: 0; text-transform: none; font-style: italic;
+  animation: fadeUp .25s ease;
+}
+.tr-box[hidden] { display: none; }
+.tr-box::before { content: "🇮🇩 Bahasa Indonesia"; display: block; font-style: normal; font-weight: 900; font-size: .7rem; color: var(--primary); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.flip-wrap { display: flex; flex-direction: column; gap: 8px; }
+.flip-wrap > .tr { text-align: center; }
+
 /* ---------- ANSWER OPTIONS ---------- */
 .options { display: grid; gap: 10px; }
 .option {
@@ -549,7 +570,7 @@ main.container { padding-top: 20px; padding-bottom: 110px; }
 
 /* ---------- PRINTING THE REPORT ---------- */
 @media print {
-  .app-header, .bottom-nav, .no-print, .app-footer, .toast-wrap { display: none !important; }
+  .app-header, .bottom-nav, .no-print, .app-footer, .toast-wrap, .tr-btn { display: none !important; }
   body { background: #fff; }
   .card { box-shadow: none; }
   main.container { padding: 0; }

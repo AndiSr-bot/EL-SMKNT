@@ -2,7 +2,7 @@
    GAMES: Description Detective, Word Match, Sentence Order
    ===================================================================== */
 (function () {
-  const { D, esc, sfx, speak, toast, confetti, shuffle, LETTERS, t } = App;
+  const { D, esc, sfx, speak, toast, confetti, shuffle, LETTERS, t, tr, trUI } = App;
 
   /* ===================== 1. DESCRIPTION DETECTIVE ===================== */
   App.route('/games/detektif', function (el) {
@@ -12,7 +12,7 @@
     const max = cases.length * 10;
     let idx = 0, score = 0, answered = false;
 
-    el.innerHTML = `${App.pageHead(mod, t('det.sub'))}<div id="game"></div>`;
+    el.innerHTML = `${App.pageHead(mod, t('det.sub'), trUI('det.sub'))}<div id="game"></div>`;
     const game = el.querySelector('#game');
 
     function show() {
@@ -31,7 +31,7 @@
           </div>
           <div class="card">
             <h3>${t('det.q')}</h3>
-            <p class="small muted">${t('det.qSub')}</p>
+            <p class="small muted">${t('det.qSub')} ${tr(`<b>${trUI('det.q')}</b>`, trUI('det.qSub'))}</p>
             <div class="options">${c.options.map((o, i) => `<button class="option" data-i="${i}"><span class="letter">${LETTERS[i]}</span><span>${esc(o.text)}</span></button>`).join('')}</div>
             <div id="fb"></div>
           </div>
@@ -90,7 +90,7 @@
     const LINK_COLORS = ['#5b47e0', '#ec4899', '#f59e0b', '#10b981', '#0ea5e9', '#a855f7', '#f97316', '#14b8a6'];
     let round = 0, timer = null;
 
-    el.innerHTML = `${App.pageHead(mod, t('kata.sub'))}
+    el.innerHTML = `${App.pageHead(mod, t('kata.sub'), trUI('kata.sub'))}
       <div class="tabs-pill" id="rounds" style="margin-bottom:14px"></div>
       <div id="game"></div>`;
     const game = el.querySelector('#game');
@@ -122,7 +122,7 @@
               <div class="stat">⏱️ <span id="t">0</span><small>${t('kata.sec')}</small></div>
             </div>
           </div>
-          <div class="feedback info" style="margin:0 0 16px" id="hint"><strong>${t('kata.hintTitle')}</strong>${t('kata.hint')}</div>
+          <div class="feedback info" style="margin:0 0 16px" id="hint"><strong>${t('kata.hintTitle')}</strong>${t('kata.hint')} ${tr(`<b>${trUI('kata.hintTitle')}</b>`, trUI('kata.hint'))}</div>
           <div class="match-board">
             <div class="match-col"><h4>${t('kata.words')}</h4>${left.map(p => `<button class="tile en" data-side="en" data-k="${p.k}"><span class="link-no"></span><span class="tile-txt">${esc(p.en)}</span></button>`).join('')}</div>
             <div class="match-col"><h4>${t('kata.meaning')}</h4>${right.map(p => `<button class="tile" data-side="id" data-k="${p.k}"><span class="link-no"></span><span class="tile-txt">${esc(p.id)}</span></button>`).join('')}</div>
@@ -274,10 +274,10 @@
     const mod = App.moduleById('susun');
     let topic = 0, order = [], checked = false;
 
-    el.innerHTML = `${App.pageHead(mod, t('sus.sub'))}
+    el.innerHTML = `${App.pageHead(mod, t('sus.sub'), trUI('sus.sub'))}
       <div class="tabs-pill" id="topics" style="margin-bottom:14px"></div>
       <div class="card lesson">
-        <div class="feedback info" style="margin:0 0 16px"><strong>${t('sus.hintTitle')}</strong>${t('sus.hint')}</div>
+        <div class="feedback info" style="margin:0 0 16px"><strong>${t('sus.hintTitle')}</strong>${t('sus.hint')} ${tr(`<b>${trUI('sus.hintTitle')}</b>`, trUI('sus.hint'))}</div>
         <ol class="sort-list" id="list"></ol>
         <div id="fb"></div>
         <div class="row" style="margin-top:16px;justify-content:flex-end">
@@ -376,7 +376,7 @@
         fb.innerHTML = `<div class="feedback ok"><strong>${t('sus.perfect', { s: score })}</strong>${t('sus.perfectSub')}</div>`;
       } else {
         sfx('wrong');
-        fb.innerHTML = `<div class="feedback no"><strong>${t('sus.partial', { s: score, n: correct, t: order.length })}</strong>${t('sus.partialSub')}
+        fb.innerHTML = `<div class="feedback no"><strong>${t('sus.partial', { s: score, n: correct, t: order.length })}</strong>${t('sus.partialSub')} ${tr(trUI('sus.partialSub'))}
           <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">${t('sus.showOrder')}</summary><ol style="margin:8px 0 0;padding-left:20px">${sents.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details></div>`;
       }
     });

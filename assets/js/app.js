@@ -15,6 +15,40 @@ window.App = (function () {
     return s;
   }
 
+  /* ---------------- "SEE TRANSLATION" BUTTONS ---------------- */
+  /* Indonesian translations live in translations.js.
+     trUI('key')     → translation of an interface text from ui-text.js
+     trData('text')  → translation of a learning text from data.js
+     tr(a, b, ...)   → a small "See translation" button that shows the given
+                       translations (one per line) when tapped.
+     If no translation is written, tr() returns '' and no button appears. */
+  const TR = window.TRANSLATIONS || { ui: {}, data: {} };
+  function trUI(key, vars) {
+    let s = TR.ui[key] || '';
+    if (s && vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
+    return s;
+  }
+  function trData(text) {
+    return (text && TR.data[text]) || '';
+  }
+  function tr(...parts) {
+    const html = parts.filter(Boolean).join('<br>');
+    if (!html) return '';
+    return `<span class="tr"><button type="button" class="tr-btn" aria-expanded="false">${t('tr.see')}</button><span class="tr-box" lang="id" hidden>${html}</span></span>`;
+  }
+  function toggleTranslation(e) {
+    const b = e.target.closest('.tr-btn');
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const box = b.nextElementSibling;
+    const open = box.hidden;
+    box.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    b.textContent = open ? t('tr.hide') : t('tr.see');
+    sfx('click');
+  }
+
   /* ---------------- MODULE LIST ---------------- */
   function mod(id, group, href, icon, tone) {
     return { id, group, href, icon, tone, get title() { return t(`mod.${id}.title`); }, get desc() { return t(`mod.${id}.desc`); } };
@@ -313,14 +347,14 @@ window.App = (function () {
     return `<div class="ring" style="--p:${pct};--size:${size}px;${color ? `--c:${color}` : ''}"><div><div class="big">${big}</div><div class="lbl">${label}</div></div></div>`;
   }
 
-  function pageHead(m, subtitle) {
+  function pageHead(m, subtitle, subtitleTr) {
     const backTo = m.group === 'games' ? '#/games' : m.group === 'latihan' ? '#/latihan' : '#/';
     const backLbl = m.group === 'games' ? t('back.games') : m.group === 'latihan' ? t('back.practice') : t('back.home');
     return `
       <a class="back-link" href="${backTo}">← ${backLbl}</a>
       <div class="page-head tone-${m.tone}">
         <div class="p-ico">${m.icon}</div>
-        <div><h1>${m.title}</h1><p>${subtitle || m.desc}</p></div>
+        <div><h1>${m.title}</h1><p>${subtitle || m.desc} ${tr(subtitleTr)}</p></div>
       </div>`;
   }
 
@@ -414,7 +448,7 @@ window.App = (function () {
         <div class="modal-head">
           <div class="m-emoji"><span class="wave">👋</span></div>
           <h2 id="id-title">${t('id.title')}</h2>
-          <p>${t('id.sub')}</p>
+          <p>${t('id.sub')} ${tr(trUI('id.sub'))}</p>
         </div>
         <form class="modal-body" id="id-form" autocomplete="off">
           <div class="field">
@@ -528,7 +562,7 @@ window.App = (function () {
           <div>
             <span class="eyebrow" style="background:rgba(255,255,255,.18);color:#fff">${t('app.subject')}</span>
             <h1 style="margin-top:12px">${t('home.hi', { name: firstName })} <span class="wave">👋</span></h1>
-            <p>${t('home.intro')}</p>
+            <p>${t('home.intro')} ${tr(trUI('home.intro'))}</p>
             <div class="level-box">
               <div class="row between small" style="font-weight:800"><span>${lv.icon} Level ${lv.index + 1}: ${lv.name}</span><span>${lv.next ? `${xp}/${lv.next.min} XP` : t('home.maxLevel')}</span></div>
               <div class="bar" style="margin-top:8px"><span style="width:${lv.pct}%"></span></div>
@@ -548,6 +582,7 @@ window.App = (function () {
           <div style="font-size:2rem">💡</div>
           <b>${t('home.tipTitle')}</b>
           <span class="small muted">${t('home.tip')}</span>
+          <div>${tr(trUI('home.tip'))}</div>
         </div>
       </div>
 
@@ -570,9 +605,9 @@ window.App = (function () {
   }
 
   /* ---------------- PAGE: GAMES / PRACTICE LISTS ---------------- */
-  function hubPage(el, group, title, icon, desc) {
+  function hubPage(el, group, title, icon, desc, descTr) {
     el.innerHTML = `
-      <div class="page-head"><div class="p-ico">${icon}</div><div><h1>${title}</h1><p>${desc}</p></div></div>
+      <div class="page-head"><div class="p-ico">${icon}</div><div><h1>${title}</h1><p>${desc} ${tr(descTr)}</p></div></div>
       <div class="grid grid-3">${MODULES.filter(m => m.group === group).map(moduleCard).join('')}</div>`;
   }
 
@@ -583,7 +618,7 @@ window.App = (function () {
     const lv = levelOf(xp);
     const prog = overallProgress();
     el.innerHTML = `
-      <div class="page-head tone-amber"><div class="p-ico">🏅</div><div><h1>${t('rep.title')}</h1><p>${t('rep.sub')}</p></div></div>
+      <div class="page-head tone-amber"><div class="p-ico">🏅</div><div><h1>${t('rep.title')}</h1><p>${t('rep.sub')} ${tr(trUI('rep.sub'))}</p></div></div>
       <div class="grid grid-2">
         <div class="card pad-lg">
           <div class="row" style="gap:16px">
@@ -630,8 +665,8 @@ window.App = (function () {
   /* ---------------- START ---------------- */
   function start() {
     route('/', homePage);
-    route('/games', el => hubPage(el, 'games', t('hub.games'), '🎮', t('hub.gamesDesc')));
-    route('/latihan', el => hubPage(el, 'latihan', t('hub.practice'), '📝', t('hub.practiceDesc')));
+    route('/games', el => hubPage(el, 'games', t('hub.games'), '🎮', t('hub.gamesDesc'), trUI('hub.gamesDesc')));
+    route('/latihan', el => hubPage(el, 'latihan', t('hub.practice'), '📝', t('hub.practiceDesc'), trUI('hub.practiceDesc')));
     route('/rapor', raporPage);
 
     document.getElementById('sound-btn').addEventListener('click', () => {
@@ -640,6 +675,7 @@ window.App = (function () {
       toast(state.sound ? t('sound.on') : t('sound.off'), state.sound ? '🔊' : '🔇', 1500);
     });
     window.addEventListener('hashchange', () => resolve());
+    document.addEventListener('click', toggleTranslation);
     window.addEventListener('beforeunload', e => {
       if (guard && guard()) { e.preventDefault(); e.returnValue = ''; }
     });
@@ -655,7 +691,7 @@ window.App = (function () {
   return {
     get state() { return state; },
     D, MODULES, BADGES, LETTERS,
-    start, route, commit, save, setGuard, t,
+    start, route, commit, save, setGuard, t, tr, trUI, trData,
     esc, shuffle, toast, sfx, speak, confetti, stars, ring, pageHead,
     moduleById: id => MODULES.find(m => m.id === id)
   };

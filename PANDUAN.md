@@ -38,6 +38,13 @@ Aplikasi bisa dibuka di **HP maupun laptop**. Tampilannya menyesuaikan ukuran la
 - Khusus **Word Match**, siswa memasangkan semua kata dulu. Benar/salahnya baru terlihat setelah
   menekan **Check answers** di akhir, lengkap dengan daftar jawaban yang benar.
 - Ada tombol 🔊 **Listen** untuk mendengar cara membaca kalimat Bahasa Inggris.
+- Ada tombol kecil 🌐 **See translation** di samping teks pelajaran dan setiap perintah/petunjuk.
+  Kalau diketuk, terjemahan Bahasa Indonesianya muncul di bawahnya (ketuk lagi untuk
+  menyembunyikan). Tujuannya agar siswa yang belum lancar tetap paham apa yang diminta.
+  - Ada di: semua teks di **Lesson** (termasuk teks contoh, soal *Check Yourself*, dan pembahasannya),
+    petunjuk cara bermain di **Games**, aturan di awal setiap **Practice**, serta pertanyaan
+    (bukan bacaan dan bukan pilihan jawaban) di **TP 1–5 Practice** dan **Final Quiz**.
+  - Sengaja **tidak** ada di soal **TKA Simulation**, agar rasanya tetap seperti ujian sungguhan.
 - Suara bisa dimatikan lewat tombol 🔊 di pojok kanan atas.
 
 ---
@@ -70,6 +77,24 @@ Tulis semuanya dalam **Bahasa Inggris**, termasuk pembahasannya.
 - Kalau ragu, minta tolong Claude: *"Tolong tambahkan soal tentang ... ke Final Quiz"*.
 
 Lama waktu TKA Simulation juga bisa diubah di bagian atas file yang sama (`tkaMinutes: 20`).
+
+### Terjemahan untuk tombol "See translation"
+
+Terjemahan Bahasa Indonesia disimpan di file terpisah: `assets/js/translations.js`.
+Isinya berpasangan: **kalimat Inggris** di kiri, **terjemahannya** di kanan. Contoh:
+
+```
+"Where is the School Cooperative located?":
+  "Di mana letak Koperasi Sekolah?",
+```
+
+- Kalimat Inggris di kiri harus **sama persis** dengan yang ada di `data.js` (huruf besar-kecil,
+  titik, dan tanda baca juga harus sama).
+- Kalau Anda **mengubah atau menambah** soal/teks di `data.js`, salin juga kalimat Inggrisnya
+  ke `translations.js` lalu tulis terjemahannya.
+- Kalau sebuah teks belum punya terjemahan, tombol *See translation*-nya **tidak muncul**
+  (aplikasi tetap berjalan normal, tidak rusak).
+- Kalau ragu, minta tolong Claude: *"Tolong buatkan terjemahan untuk soal yang baru saya tambahkan"*.
 
 ---
 
