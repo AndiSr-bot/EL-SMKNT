@@ -68,6 +68,25 @@ window.TRANSLATIONS = {
     'sus.hint': 'Kalimat pertama biasanya <b>Identification</b> (memperkenalkan tempatnya). Kalimat-kalimat berikutnya adalah <b>Description</b> (rincian tentang benda, warna, dan posisi).',
     'sus.partialSub': 'Kalimat berwarna merah masih berada di tempat yang salah. Pindahkan lagi, lalu periksa sekali lagi!',
 
+    /* writing practice */
+    'tulis.sub': 'Lihat gambar sebuah tempat di sekolah, lalu tulis descriptive text buatanmu sendiri tentang tempat itu.',
+    'tulis.choose': 'Pilih tempatnya!',
+    'tulis.chooseSub': 'Ketuk salah satu gambar di bawah untuk mulai menulis.',
+    'tulis.look': '🔍 Perhatikan gambarnya baik-baik, lalu deskripsikan apa yang kamu lihat.',
+    'tulis.tipTitle': '✍️ Tips menulis',
+    'tulis.tip': 'Mulailah dengan <b>Identification</b>: perkenalkan tempatnya, misalnya "{starter}". Lalu tulis <b>Description</b>: gambarkan benda-benda, warna, ukuran, dan posisi yang kamu lihat di gambar.',
+    'tulis.bank': '💡 Bank kata',
+    'tulis.bankSub': 'Ketuk sebuah kata untuk menambahkannya ke tulisanmu.',
+    'tulis.writeTitle': '📝 Descriptive text buatanmu',
+    'tulis.placeholder': 'Tulis teksmu di sini...',
+    'tulis.checkTitle': '✅ Daftar periksa',
+    'tulis.c1': 'Perkenalkan tempatnya (Identification)',
+    'tulis.c2': 'Gunakan minimal 3 kata sifat (adjectives)',
+    'tulis.c3': 'Gunakan Simple Present (is, are, has, have ...)',
+    'tulis.c4': 'Tulis minimal {min} kata',
+    'tulis.needWords': 'Tulis minimal {min} kata agar bisa selesai',
+    'tulis.doneNote': 'Tulisanmu tersimpan di Rapor (Report) dan akan dikirim ke gurumu bersama nilai-nilaimu.',
+
     /* practice */
     'q.rule1': 'Soal muncul <b>satu per satu</b>.',
     'q.rule2': 'Setelah menjawab, kamu langsung tahu jawabanmu <b>benar atau salah</b>, lengkap dengan <b>pembahasannya</b>.',
@@ -172,6 +191,24 @@ window.TRANSLATIONS = {
       "Kata-kata 'spacious, neat, bright' termasuk ....",
     "All three are adjectives: spacious (luas), neat (rapi), bright (terang).":
       "Ketiganya adalah kata sifat (adjectives): spacious (luas), neat (rapi), bright (terang).",
+
+    /* writing practice: places & word banks */
+    "School Library": "Perpustakaan Sekolah",
+    "Classroom": "Ruang Kelas",
+    "Computer Laboratory": "Laboratorium Komputer",
+    "Photo Studio": "Studio Foto",
+    "quiet": "tenang", "comfortable": "nyaman", "tidy": "rapi", "tall": "tinggi", "wooden": "terbuat dari kayu",
+    "bookshelves": "rak-rak buku", "colorful books": "buku-buku warna-warni", "a long table": "sebuah meja panjang",
+    "a clock": "sebuah jam dinding", "next to": "di sebelah",
+    "whiteboard": "papan tulis putih", "desks and chairs": "meja dan kursi", "neat rows": "barisan yang rapi",
+    "bulletin board": "papan pengumuman / mading", "air conditioner": "pendingin ruangan (AC)",
+    "in front of": "di depan", "on the left": "di sebelah kiri",
+    "modern": "modern", "cool": "sejuk", "computers": "komputer-komputer", "monitors": "monitor",
+    "keyboards": "keyboard (papan ketik)", "projector screen": "layar proyektor", "two rows": "dua baris",
+    "purple chairs": "kursi-kursi ungu",
+    "creative": "kreatif", "well-lit": "terang / pencahayaannya bagus", "white backdrop": "latar belakang putih",
+    "softbox lights": "lampu softbox", "digital camera": "kamera digital", "tripod": "tripod (penyangga berkaki tiga)",
+    "sturdy": "kokoh", "a small table": "sebuah meja kecil", "in the center of": "di tengah-tengah", "beside": "di samping",
 
     /* practice: subtitles */
     "Reading comprehension for each learning objective (TP)":

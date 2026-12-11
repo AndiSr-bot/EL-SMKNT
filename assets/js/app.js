@@ -58,6 +58,7 @@ window.App = (function () {
     mod('detektif', 'games', '#/games/detektif', '🕵️', 'amber'),
     mod('kata', 'games', '#/games/kata', '🧩', 'teal'),
     mod('susun', 'games', '#/games/susun', '🧱', 'pink'),
+    mod('tulis', 'latihan', '#/latihan/tulis', '✍️', 'teal'),
     mod('tp', 'latihan', '#/latihan/tp', '🎯', 'purple'),
     mod('tka', 'latihan', '#/latihan/tka', '🏆', 'red'),
     mod('kuis', 'latihan', '#/latihan/kuis', '🎓', 'pink')
@@ -81,6 +82,7 @@ window.App = (function () {
     badge('builder', '🏗️', s => Object.values(s.susun).some(v => v >= 100)),
     badge('tka', '🏆', s => s.quiz.tka.best >= 80),
     badge('perfect', '💯', s => ['tp', 'tka', 'kuis'].some(k => s.quiz[k].best >= 100)),
+    badge('writer', '✍️', s => s.tulis.done),
     badge('master', '👑', s => computeXP(s) >= LEVELS[LEVELS.length - 1].min)
   ];
 
@@ -96,6 +98,8 @@ window.App = (function () {
       detektif: { best: 0, done: false },
       kata: {},
       susun: {},
+      // writing practice: drafts per place, and the finished text
+      tulis: { drafts: {}, done: false, place: '', words: 0 },
       quiz: {
         tp: { best: 0, last: null, attempts: 0 },
         tka: { best: 0, last: null, attempts: 0 },
@@ -124,6 +128,7 @@ window.App = (function () {
         },
         kata: p.kata && typeof p.kata === 'object' ? p.kata : {},
         susun: p.susun && typeof p.susun === 'object' ? p.susun : {},
+        tulis: { ...d.tulis, ...(p.tulis || {}), drafts: { ...((p.tulis || {}).drafts || {}) } },
         badges: Array.isArray(p.badges) ? p.badges.filter(id => BADGES.some(b => b.id === id)) : []
       };
     } catch (e) {
@@ -173,6 +178,7 @@ window.App = (function () {
     xp += s.detektif.best;
     D.vocabRounds.forEach((_, i) => { const r = s.kata[i]; if (r && r.done) xp += 15 + (r.stars || 0) * 5; });
     Object.values(s.susun).forEach(v => { xp += Math.round(v / 4); });
+    if (s.tulis.done) xp += 30;
     xp += Math.round(s.quiz.tp.best / 2);
     xp += s.quiz.tka.best;
     xp += Math.round(s.quiz.kuis.best / 2);
@@ -208,6 +214,12 @@ window.App = (function () {
       case 'susun': {
         const n = Object.keys(s.susun).length;
         return { done: n >= D.arrange.length, progress: n / D.arrange.length, label: t('status.texts', { n, t: D.arrange.length }) };
+      }
+      case 'tulis': {
+        const place = D.writing.places.find(p => p.key === s.tulis.place);
+        if (s.tulis.done && place) return { done: true, progress: 1, label: t('status.written', { place: place.name, n: s.tulis.words }) };
+        const hasDraft = Object.values(s.tulis.drafts).some(v => v && v.trim());
+        return { done: false, progress: hasDraft ? .5 : 0, label: hasDraft ? t('status.draft') : t('status.notDone') };
       }
       default: {
         const q = s.quiz[id];
@@ -506,6 +518,9 @@ window.App = (function () {
       [t('rep.xp'), computeXP(state)], [t('rep.level'), levelOf(computeXP(state)).name], [t('rep.progress'), overallProgress() + '%']
     ];
     MODULES.forEach(m => rows.push([m.title, moduleStatus(m.id).label]));
+    // the student's own descriptive text, so the teacher can read it
+    const wrote = state.tulis.done && D.writing.places.find(p => p.key === state.tulis.place);
+    rows.push([t('rep.writing'), wrote ? `${wrote.name}: ${(state.tulis.drafts[wrote.key] || '').trim()}` : '-']);
     rows.push([t('rep.badges'), state.badges.map(id => (BADGES.find(b => b.id === id) || {}).name).filter(Boolean).join(', ') || '-']);
     return rows;
   }

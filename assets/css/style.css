@@ -410,6 +410,43 @@ main.container { padding-top: 20px; padding-bottom: 110px; }
 .passage .p-title { font-weight: 900; color: var(--primary); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
 .q-text { font-size: 1.08rem; font-weight: 800; margin: 16px 0 12px; }
 
+/* ---------- WRITING PRACTICE ---------- */
+.place-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 1000px) { .place-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 380px) { .place-grid { grid-template-columns: 1fr; } }
+.place-card {
+  position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; cursor: pointer; text-align: center;
+  border: 3px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow);
+  transition: transform .15s, border-color .15s, box-shadow .15s; font: inherit; color: var(--ink);
+}
+.place-card:hover, .place-card:focus-visible { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft), var(--shadow); outline: none; }
+.place-card:active { transform: scale(.98); }
+.place-card .pc-name { display: block; padding: 10px 8px 12px; font-weight: 900; font-size: .95rem; }
+.place-card .pc-status { position: absolute; top: 8px; right: 8px; }
+.write-layout { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 900px) { .write-layout { grid-template-columns: 5fr 6fr; } }
+.write-area {
+  width: 100%; min-height: 240px; padding: 14px 16px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface-2);
+  font: 600 1.02rem/1.75 var(--font-body); color: var(--ink); resize: vertical;
+}
+.write-area::placeholder { color: #a3a1bf; font-style: italic; }
+.write-area:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px var(--primary-soft); }
+.word-bank { display: flex; flex-wrap: wrap; gap: 8px; }
+.word-bank button {
+  border: 2px solid var(--line); background: var(--surface-2); color: var(--primary); border-radius: 999px; padding: 6px 12px;
+  font: 800 .85rem var(--font-body); cursor: pointer; transition: border-color .15s, background .15s;
+}
+.word-bank button:hover { border-color: var(--primary); background: var(--primary-soft); }
+.word-bank button.pop { animation: pop .3s; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checklist li { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: .92rem; color: var(--muted); transition: color .2s; }
+.checklist .tick {
+  flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: .8rem; font-weight: 900;
+  border: 2px solid var(--line); background: var(--surface); color: #fff; transition: all .2s;
+}
+.checklist li.done { color: #047857; }
+.checklist li.done .tick { background: var(--green); border-color: var(--green); animation: pop .3s; }
+
 /* ---------- PRACTICE (ONE AT A TIME) ---------- */
 .quiz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .quiz-top .bar { flex: 1; }

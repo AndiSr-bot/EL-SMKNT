@@ -26,6 +26,7 @@ window.UI_TEXT = {
   'mod.detektif.title': 'Description Detective', 'mod.detektif.desc': 'Look closely at the picture and choose the sentence that describes it correctly.',
   'mod.kata.title': 'Word Match', 'mod.kata.desc': 'Pair English words with their meanings, then check all your answers at the end.',
   'mod.susun.title': 'Sentence Order', 'mod.susun.desc': 'Drag the jumbled sentences into a well-ordered descriptive paragraph.',
+  'mod.tulis.title': "Let's Create Your Own Descriptive Text!", 'mod.tulis.desc': 'Choose a picture of a place at school and write your own descriptive text about it.',
   'mod.tp.title': 'TP 1–5 Practice', 'mod.tp.desc': 'Reading practice with descriptive texts and an explanation after every question.',
   'mod.tka.title': 'TKA Simulation', 'mod.tka.desc': 'Feel the real TKA exam: a timer, question numbers, and a "not sure" flag.',
   'mod.kuis.title': 'Final Quiz', 'mod.kuis.desc': 'Test your understanding of everything about Descriptive Text.',
@@ -35,6 +36,7 @@ window.UI_TEXT = {
   'status.materiDone': 'Understanding check: {n}', 'status.materiRead': '{n}/5 parts read',
   'status.best': 'Best score: {n}', 'status.bestOf': 'Best score: {n}/{t}', 'status.bestPoints': 'Best points: {n}',
   'status.notPlayed': 'Not played yet', 'status.notDone': 'Not done yet',
+  'status.written': 'Written: {place} ({n} words)', 'status.draft': 'Draft saved',
   'status.rounds': '{n}/{t} rounds finished', 'status.texts': '{n}/{t} texts ordered',
 
   /* levels & badges */
@@ -47,6 +49,7 @@ window.UI_TEXT = {
   'badge.builder.name': 'Master Builder', 'badge.builder.desc': 'Order one paragraph perfectly',
   'badge.tka.name': 'TKA Ready', 'badge.tka.desc': 'Score 80+ in the TKA Simulation',
   'badge.perfect.name': 'Perfect Score', 'badge.perfect.desc': 'Score 100 in any practice',
+  'badge.writer.name': 'Young Writer', 'badge.writer.desc': 'Finish your own descriptive text',
   'badge.master.name': 'Descriptive Master', 'badge.master.desc': 'Reach the highest level',
 
   /* general */
@@ -77,6 +80,7 @@ window.UI_TEXT = {
   'rep.progressLbl': 'Learning progress', 'rep.send': '📤 Send Scores to Teacher', 'rep.download': '📥 Download', 'rep.print': '🖨️ Print',
   'rep.edit': '✏️ Edit details', 'rep.switch': '🔄 Switch student', 'rep.byActivity': 'Scores by activity',
   'rep.activity': 'Activity', 'rep.result': 'Result', 'rep.badgesHead': 'Badges ({n}/{t})',
+  'rep.writing': 'My Descriptive Text',
 
   /* home */
   'home.hi': 'Hi, {name}!',
@@ -145,6 +149,29 @@ window.UI_TEXT = {
   'sus.partial': 'Score {s}/100 — {n}/{t} sentences in the right place',
   'sus.partialSub': 'Sentences in red are still in the wrong place. Move them again, then check once more!',
   'sus.showOrder': 'Show the correct order',
+
+  /* writing practice */
+  'tulis.sub': 'Look at a picture of a place at school and write your own descriptive text about it.',
+  'tulis.choose': 'Choose the place!',
+  'tulis.chooseSub': 'Tap one of the pictures below to start writing.',
+  'tulis.change': '← Choose another place',
+  'tulis.look': '🔍 Look closely at the picture, then describe what you see.',
+  'tulis.tipTitle': '✍️ Writing tips',
+  'tulis.tip': 'Start with the <b>Identification</b>: introduce the place, for example "{starter}". Then write the <b>Description</b>: describe the objects, colors, sizes, and positions you see in the picture.',
+  'tulis.bank': '💡 Word bank', 'tulis.bankSub': 'Tap a word to add it to your text.',
+  'tulis.writeTitle': '📝 Your descriptive text',
+  'tulis.placeholder': 'Write your text here...',
+  'tulis.words': '{n} words', 'tulis.saved': '💾 Saved automatically',
+  'tulis.checkTitle': '✅ Checklist',
+  'tulis.c1': 'Introduce the place (Identification)',
+  'tulis.c2': 'Use at least 3 adjectives ({n} found)',
+  'tulis.c3': 'Use Simple Present (is, are, has, have ...)',
+  'tulis.c4': 'Write at least {min} words ({n}/{min})',
+  'tulis.finish': '✅ Finish', 'tulis.needWords': 'Write at least {min} words to finish',
+  'tulis.doneTitle': 'Awesome, writer! 🎉',
+  'tulis.doneSub': 'You wrote {n} words about the {place}.',
+  'tulis.doneNote': 'Your text is saved in your Report and will be sent to your teacher together with your scores.',
+  'tulis.edit': '✏️ Edit my text', 'tulis.another': '🔄 Choose another place',
 
   /* practice */
   'q.msg100': 'Perfect! 🏆', 'q.sub100': 'You answered every question correctly. Outstanding!',

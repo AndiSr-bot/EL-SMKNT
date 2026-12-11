@@ -28,12 +28,12 @@ Aplikasi bisa dibuka di **HP maupun laptop**. Tampilannya menyesuaikan ukuran la
 | 🏠 **Home** (Beranda) | Sapaan untuk siswa, level & XP, progres belajar, dan koleksi lencana |
 | 📖 **Lesson** (Materi) | 6 langkah: Definition → Purpose → Structure → Language Features (kartu yang bisa dibalik) → Text Breakdown (kata sifat & kata kerja diberi warna) → Check Yourself |
 | 🎮 **Games** | Description Detective, Word Match, Sentence Order |
-| 📝 **Practice** (Latihan) | TP 1–5 Practice, TKA Simulation (ada waktu, nomor soal, tombol *Not sure* / ragu-ragu), Final Quiz |
+| 📝 **Practice** (Latihan) | **Let's Create Your Own Descriptive Text!** (siswa memilih gambar tempat, lalu menulis teks sendiri), TP 1–5 Practice, TKA Simulation (ada waktu, nomor soal, tombol *Not sure* / ragu-ragu), Final Quiz |
 | 🏅 **Report** (Rapor) | Nilai semua kegiatan, tombol *Send Scores to Teacher* / *Download* / *Print*, dan tombol *Switch student* (ganti siswa) |
 
 **Agar siswa makin semangat:**
 - Setiap kegiatan memberi **XP (poin)**. Kalau XP-nya cukup, siswa **naik level**: Beginner → Explorer → Word Detective → Description Expert → Descriptive Master.
-- Ada **7 lencana (badges)** yang bisa dikumpulkan.
+- Ada **8 lencana (badges)** yang bisa dikumpulkan.
 - Di materi, latihan, dan sebagian besar game, jawaban benar langsung mendapat **suara, animasi, dan pembahasan**.
 - Khusus **Word Match**, siswa memasangkan semua kata dulu. Benar/salahnya baru terlihat setelah
   menekan **Check answers** di akhir, lengkap dengan daftar jawaban yang benar.
@@ -77,6 +77,29 @@ Tulis semuanya dalam **Bahasa Inggris**, termasuk pembahasannya.
 - Kalau ragu, minta tolong Claude: *"Tolong tambahkan soal tentang ... ke Final Quiz"*.
 
 Lama waktu TKA Simulation juga bisa diubah di bagian atas file yang sama (`tkaMinutes: 20`).
+
+### Latihan menulis "Let's Create Your Own Descriptive Text!"
+
+Cara kerjanya untuk siswa:
+1. Siswa memilih satu dari 4 gambar (**Choose the place!**): School Library, Classroom,
+   Computer Laboratory, Photo Studio.
+2. Muncul gambar besar, **bank kata** (kata bantuan yang bisa diketuk untuk langsung ditambahkan),
+   tips menulis, dan kotak bertuliskan **"Write your text here..."**.
+3. Saat siswa mengetik, **daftar periksa** tercentang otomatis: sudah memperkenalkan tempatnya,
+   memakai minimal 3 kata sifat, memakai Simple Present, dan jumlah kata minimal.
+4. Tombol **Finish** baru aktif setelah tulisan mencapai jumlah kata minimal (awalnya 40 kata).
+   Setelah selesai, siswa mendapat XP, lencana *Young Writer*, dan melihat tulisannya dengan
+   kata sifat (kuning) dan kata kerja (hijau) ditandai warna.
+5. Tulisan tersimpan otomatis (tidak hilang walau pindah halaman), dan **ikut masuk ke Rapor**
+   (kolom *My Descriptive Text*), jadi guru bisa membacanya di file unduhan atau Google Sheets.
+
+Yang bisa Anda ubah di `data.js` (bagian `writing`):
+- `minWords: 40` → jumlah kata minimal.
+- `wordBank` → kata-kata bantuan untuk setiap tempat. Jika menambah kata baru, tambahkan juga
+  terjemahannya di `translations.js`.
+
+ℹ️ Kalau Google Sheets Anda **sudah terlanjur dibuat sebelum fitur ini ada**, tambahkan sendiri
+judul kolom `My Descriptive Text` di baris paling atas (baris judul) agar tulisan siswa ikut tercatat.
 
 ### Terjemahan untuk tombol "See translation"
 

@@ -145,6 +145,205 @@
     };
   }
 
+  /* ------------------------------------------------------------------
+     LET'S CREATE YOUR OWN DESCRIPTIVE TEXT (writing practice)
+     Step 1: choose a picture. Step 2: write a text about it.
+     ------------------------------------------------------------------ */
+  App.route('/latihan/tulis', function (el) {
+    const S = App.state;
+    const W = D.writing;
+    const mod = App.moduleById('tulis');
+    const ADJ = new Set(W.adjectives.map(a => a.toLowerCase()));
+    const VERB = /^(is|are|am|has|have|looks?|consists?|stands?|sells?|holds?|hangs?|provides?|contains?|keeps?|sits?|displays?|helps?|uses?|lies|lie|faces?)$/i;
+    let saveTimer = null;
+    let pendingSave = null; // saves the draft that is still waiting to be saved
+
+    const words = text => text.trim().split(/\s+/).filter(Boolean);
+    const tokens = text => (text.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g) || []);
+
+    function analyse(place, text) {
+      const tk = tokens(text);
+      const adjs = new Set(tk.filter(w => ADJ.has(w)));
+      return {
+        words: words(text).length,
+        ident: tk.some(w => place.keywords.includes(w)),
+        adjCount: adjs.size,
+        verb: tk.some(w => VERB.test(w))
+      };
+    }
+
+    /* The student's text with adjectives (yellow) and Simple Present verbs (green) highlighted */
+    function highlight(text) {
+      return esc(text).replace(/[A-Za-z]+(?:-[A-Za-z]+)*/g, w =>
+        ADJ.has(w.toLowerCase()) ? `<span class="w-adj">${w}</span>` : VERB.test(w) ? `<span class="w-verb">${w}</span>` : w
+      ).replace(/\n/g, '<br>');
+    }
+
+    /* ---- Step 1: choose the place ---- */
+    function choose() {
+      el.innerHTML = `
+        ${App.pageHead(mod, t('tulis.sub'), trUI('tulis.sub'))}
+        <div class="card pad-lg lesson">
+          <h2 style="margin:0 0 4px">${t('tulis.choose')}</h2>
+          <p class="muted" style="margin:0 0 6px">${t('tulis.chooseSub')} ${tr(
+            `<b>${trUI('tulis.choose')}</b>`, trUI('tulis.chooseSub'),
+            ...W.places.map(p => trData(p.name) && `• ${esc(p.name)} = ${trData(p.name)}`)
+          )}</p>
+          <div class="place-grid" style="margin-top:16px">
+            ${W.places.map(p => {
+              const st = S.tulis.done && S.tulis.place === p.key ? `<span class="chip green">✓ ${t('card.done')}</span>`
+                : (S.tulis.drafts[p.key] || '').trim() ? `<span class="chip amber">${t('status.draft')}</span>` : '';
+              return `<button class="place-card" data-k="${p.key}">${window.SCENES[p.scene]}<span class="pc-name">${p.icon} ${esc(p.name)}</span>${st ? `<span class="pc-status">${st}</span>` : ''}</button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      el.querySelectorAll('.place-card').forEach(b => b.addEventListener('click', () => { sfx('click'); write(W.places.find(p => p.key === b.dataset.k)); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+    }
+
+    /* ---- Step 2: write the text ---- */
+    function write(place) {
+      const starter = `The ${place.name} at our school is ...`;
+      el.innerHTML = `
+        ${App.pageHead(mod, t('tulis.sub'), trUI('tulis.sub'))}
+        <button class="btn btn-ghost btn-sm" id="change" style="margin-bottom:14px">${t('tulis.change')}</button>
+        <div class="write-layout lesson">
+          <div>
+            <div class="det-scene">${window.SCENES[place.scene]}</div>
+            <p class="center" style="margin:10px 0 4px"><b>${place.icon} ${esc(place.name)}</b></p>
+            <p class="center small muted" style="margin:0">${t('tulis.look')} ${tr(trData(place.name) && `<b>${trData(place.name)}</b>`, trUI('tulis.look'))}</p>
+            <div class="card" style="margin-top:14px">
+              <h4 style="margin:0">${t('tulis.bank')}</h4>
+              <p class="small muted" style="margin:2px 0 10px">${t('tulis.bankSub')} ${tr(
+                trUI('tulis.bankSub'),
+                ...place.wordBank.map(w => trData(w) && `• ${esc(w)} = ${trData(w)}`)
+              )}</p>
+              <div class="word-bank">${place.wordBank.map(w => `<button type="button" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+            </div>
+          </div>
+          <div class="card pad-lg">
+            <div class="feedback info" style="margin:0 0 14px"><strong>${t('tulis.tipTitle')}</strong>${t('tulis.tip', { starter: esc(starter) })} ${tr(`<b>${trUI('tulis.tipTitle')}</b>`, trUI('tulis.tip', { starter: esc(starter) }))}</div>
+            <h3 style="margin:0 0 8px">${t('tulis.writeTitle')} ${tr(`<b>${trUI('tulis.writeTitle')}</b>`, trUI('tulis.placeholder'))}</h3>
+            <textarea class="write-area" id="text" placeholder="${t('tulis.placeholder')}" spellcheck="true" aria-label="${t('tulis.writeTitle')}">${esc(S.tulis.drafts[place.key] || '')}</textarea>
+            <div class="row between small muted" style="margin-top:6px"><span id="count"></span><span id="saved" style="opacity:0;transition:opacity .3s">${t('tulis.saved')}</span></div>
+            <h4 style="margin:16px 0 8px">${t('tulis.checkTitle')}</h4>
+            <ul class="checklist" id="checklist"></ul>
+            <div>${tr(`<b>${trUI('tulis.checkTitle')}</b>`, ...['tulis.c1', 'tulis.c2', 'tulis.c3', 'tulis.c4'].map(k => trUI(k, { min: W.minWords }) && `• ${trUI(k, { min: W.minWords })}`))}</div>
+            <div class="row" style="margin-top:16px">
+              <button class="btn btn-ghost" id="listen">${t('listen')}</button>
+              <button class="btn btn-primary" id="finish" style="flex:1"></button>
+            </div>
+          </div>
+        </div>`;
+
+      const ta = el.querySelector('#text');
+      const finishBtn = el.querySelector('#finish');
+
+      function update() {
+        const a = analyse(place, ta.value);
+        const ok = a.words >= W.minWords;
+        el.querySelector('#count').textContent = t('tulis.words', { n: a.words });
+        const items = [
+          [a.ident, t('tulis.c1')],
+          [a.adjCount >= 3, t('tulis.c2', { n: a.adjCount })],
+          [a.verb, t('tulis.c3')],
+          [ok, t('tulis.c4', { n: a.words, min: W.minWords })]
+        ];
+        el.querySelector('#checklist').innerHTML = items.map(([done, txt]) => `<li class="${done ? 'done' : ''}"><span class="tick">${done ? '✓' : ''}</span>${txt}</li>`).join('');
+        finishBtn.disabled = !ok;
+        finishBtn.textContent = ok ? t('tulis.finish') : t('tulis.needWords', { min: W.minWords });
+        return a;
+      }
+
+      function saveDraft() {
+        clearTimeout(saveTimer);
+        pendingSave = null;
+        S.tulis.drafts[place.key] = ta.value;
+        if (S.tulis.done && S.tulis.place === place.key) S.tulis.words = words(ta.value).length;
+        App.save();
+        const sv = el.querySelector('#saved');
+        if (sv) { sv.style.opacity = 1; setTimeout(() => { sv.style.opacity = 0; }, 1200); }
+      }
+
+      ta.addEventListener('input', () => {
+        update();
+        clearTimeout(saveTimer);
+        pendingSave = saveDraft;
+        saveTimer = setTimeout(saveDraft, 600);
+      });
+
+      el.querySelectorAll('.word-bank button').forEach(b => b.addEventListener('click', () => {
+        const w = b.dataset.w;
+        const start = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+        const end = ta.selectionEnd != null ? ta.selectionEnd : start;
+        const before = ta.value.slice(0, start), after = ta.value.slice(end);
+        const ins = (before && !/\s$/.test(before) ? ' ' : '') + w + (after && /^\s/.test(after) ? '' : ' ');
+        ta.value = before + ins + after;
+        const pos = before.length + ins.length;
+        ta.focus();
+        ta.setSelectionRange(pos, pos);
+        b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+        sfx('click');
+        ta.dispatchEvent(new Event('input'));
+      }));
+
+      el.querySelector('#listen').addEventListener('click', () => { if (ta.value.trim()) App.speak(ta.value); });
+      el.querySelector('#change').addEventListener('click', () => { saveDraft(); sfx('click'); choose(); });
+      finishBtn.addEventListener('click', () => {
+        saveDraft();
+        const a = update();
+        if (a.words < W.minWords) return;
+        S.tulis.done = true;
+        S.tulis.place = place.key;
+        S.tulis.words = a.words;
+        App.commit();
+        confetti(); sfx('win');
+        done(place, a);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      update();
+    }
+
+    /* ---- Step 3: celebrate and show the finished text ---- */
+    function done(place, a) {
+      const text = S.tulis.drafts[place.key] || '';
+      el.innerHTML = `
+        ${App.pageHead(mod, t('tulis.sub'), trUI('tulis.sub'))}
+        <div class="card pad-lg lesson">
+          <div class="result-hero">
+            <div style="font-size:4rem;line-height:1">✍️</div>
+            <h2 style="margin:0">${t('tulis.doneTitle')}</h2>
+            <p class="muted" style="margin:0">${t('tulis.doneSub', { n: a.words, place: esc(place.name) })}</p>
+            <div class="row" style="justify-content:center">
+              <span class="chip ${a.adjCount >= 3 ? 'green' : 'gray'}">🎨 ${a.adjCount} ${t('les.tAdj').toLowerCase()}</span>
+              <span class="chip ${a.verb ? 'green' : 'gray'}">⏱️ ${t('les.tVerb')} ${a.verb ? '✓' : '—'}</span>
+              <span class="chip sky">📝 ${t('tulis.words', { n: a.words })}</span>
+            </div>
+          </div>
+          <div class="grid grid-2" style="margin-top:20px;align-items:start">
+            <div class="det-scene">${window.SCENES[place.scene]}</div>
+            <div class="analyzer show-adj show-verb">
+              <div class="row between"><h3 style="margin:0">${place.icon} ${esc(place.name)}</h3><button class="btn btn-soft btn-sm" id="listen">${t('listen')}</button></div>
+              <p class="model-text" style="margin:10px 0 0">${highlight(text)}</p>
+              <div class="legend" style="margin-top:12px"><span style="--c:#fde68a">${t('les.lAdj')}</span><span style="--c:#a7f3d0">${t('les.lVerb')}</span></div>
+            </div>
+          </div>
+          <p class="small muted center" style="margin:18px 0 0">${t('tulis.doneNote')} ${tr(trUI('tulis.doneNote'))}</p>
+          <div class="row" style="justify-content:center;margin-top:16px">
+            <button class="btn btn-ghost" id="edit">${t('tulis.edit')}</button>
+            <button class="btn btn-ghost" id="another">${t('tulis.another')}</button>
+            <a class="btn btn-primary" href="#/latihan/tp">${t('q.more')}</a>
+          </div>
+        </div>`;
+      el.querySelector('#listen').addEventListener('click', () => App.speak(text));
+      el.querySelector('#edit').addEventListener('click', () => { sfx('click'); write(place); });
+      el.querySelector('#another').addEventListener('click', () => { sfx('click'); choose(); });
+    }
+
+    choose();
+    return () => { if (pendingSave) pendingSave(); };
+  });
+
   App.route('/latihan/tp', practice('tp'));
   App.route('/latihan/kuis', practice('kuis'));
 

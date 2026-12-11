@@ -236,6 +236,37 @@ window.APP_DATA = {
     }
   ],
 
+  /* ---------- PRACTICE: LET'S CREATE YOUR OWN DESCRIPTIVE TEXT ---------- */
+  // Students choose a picture, then write their own text about it.
+  writing: {
+    // Minimum number of words before the student can press "Finish"
+    minWords: 40,
+    // "scene" = picture name in illustrations.js
+    // "keywords" = words that show the student introduced the place
+    // "wordBank" = helpful words the student can tap to add to the text
+    places: [
+      { key: "library", name: "School Library", icon: "📚", scene: "writeLibrary",
+        keywords: ["library"],
+        wordBank: ["quiet", "comfortable", "tidy", "tall", "wooden", "bookshelves", "colorful books", "a long table", "a clock", "next to"] },
+      { key: "classroom", name: "Classroom", icon: "🏫", scene: "writeClassroom",
+        keywords: ["classroom", "class"],
+        wordBank: ["bright", "clean", "spacious", "whiteboard", "desks and chairs", "neat rows", "bulletin board", "air conditioner", "in front of", "on the left"] },
+      { key: "lab", name: "Computer Laboratory", icon: "💻", scene: "writeLab",
+        keywords: ["laboratory", "lab"],
+        wordBank: ["modern", "cool", "spacious", "computers", "monitors", "keyboards", "projector screen", "two rows", "purple chairs", "in front of"] },
+      { key: "studio", name: "Photo Studio", icon: "📸", scene: "writeStudio",
+        keywords: ["studio"],
+        wordBank: ["creative", "well-lit", "white backdrop", "softbox lights", "digital camera", "tripod", "sturdy", "a small table", "in the center of", "beside"] }
+    ],
+    // Words the checklist counts as adjectives
+    adjectives: ["clean", "bright", "neat", "spacious", "cozy", "quiet", "comfortable", "tidy", "big", "small",
+      "large", "tall", "long", "short", "wide", "narrow", "modern", "old", "new", "beautiful", "nice", "cool",
+      "warm", "fresh", "shiny", "colorful", "wooden", "white", "black", "red", "blue", "green", "yellow", "brown",
+      "gray", "grey", "pink", "purple", "orange", "sturdy", "creative", "well-lit", "well-organized", "fast",
+      "friendly", "calm", "busy", "crowded", "airy", "dark", "soft", "round", "square", "high", "useful",
+      "helpful", "good", "great", "digital", "main", "silent", "huge", "tiny", "lovely", "pleasant"]
+  },
+
   /* ---------- PRACTICE QUESTIONS ---------- */
   quizzes: {
 
