@@ -1,32 +1,18 @@
 /* =====================================================================
-   APP CORE: language, progress storage, XP & levels, badges, navigation,
+   APP CORE: interface text, progress storage, XP & levels, badges, navigation,
    home page, report card, sound effects, confetti, and toasts.
    ===================================================================== */
 
 window.App = (function () {
   const D = window.APP_DATA;
   const STORAGE_KEY = 'dte_state_v1';
-  const LANG_KEY = 'dte_lang';
 
-  /* ---------------- LANGUAGE ---------------- */
-  let lang = (function () {
-    try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'id') return v; } catch (e) { }
-    return D.settings.defaultLanguage === 'id' ? 'id' : 'en';
-  })();
-
-  /* Interface text: t('key', { var: value }) */
+  /* ---------------- INTERFACE TEXT ---------------- */
+  /* t('key', { var: value }) reads a text from ui-text.js */
   function t(key, vars) {
-    const dict = window.I18N[lang] || {};
-    let s = dict[key] != null ? dict[key] : (window.I18N.en[key] != null ? window.I18N.en[key] : key);
+    let s = window.UI_TEXT[key] != null ? window.UI_TEXT[key] : key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
     return s;
-  }
-
-  /* Learning-content field in the current language: L(obj, 'explanation') reads explanationId in Indonesian mode */
-  function L(obj, field) {
-    if (!obj) return '';
-    if (lang === 'id' && obj[field + 'Id'] != null) return obj[field + 'Id'];
-    return obj[field];
   }
 
   /* ---------------- MODULE LIST ---------------- */
@@ -35,11 +21,9 @@ window.App = (function () {
   }
   const MODULES = [
     mod('materi', 'materi', '#/materi', '📖', 'purple'),
-    mod('tour', 'games', '#/games/tour', '🗺️', 'sky'),
     mod('detektif', 'games', '#/games/detektif', '🕵️', 'amber'),
     mod('kata', 'games', '#/games/kata', '🧩', 'teal'),
     mod('susun', 'games', '#/games/susun', '🧱', 'pink'),
-    mod('tebak', 'games', '#/games/tebak', '❓', 'green'),
     mod('tp', 'latihan', '#/latihan/tp', '🎯', 'purple'),
     mod('tka', 'latihan', '#/latihan/tka', '🏆', 'red'),
     mod('kuis', 'latihan', '#/latihan/kuis', '🎓', 'pink')
@@ -58,11 +42,9 @@ window.App = (function () {
   }
   const BADGES = [
     badge('reader', '📚', s => s.materi.check.done),
-    badge('explorer', '🗺️', s => s.tour.length >= totalHotspots()),
     badge('detective', '🔎', s => s.detektif.best >= D.detective.length * 10),
     badge('dictionary', '🧠', s => D.vocabRounds.every((_, i) => s.kata[i] && s.kata[i].done)),
     badge('builder', '🏗️', s => Object.values(s.susun).some(v => v >= 100)),
-    badge('guesser', '🎯', s => s.tebak.best >= 150),
     badge('tka', '🏆', s => s.quiz.tka.best >= 80),
     badge('perfect', '💯', s => ['tp', 'tka', 'kuis'].some(k => s.quiz[k].best >= 100)),
     badge('master', '👑', s => computeXP(s) >= LEVELS[LEVELS.length - 1].min)
@@ -77,11 +59,9 @@ window.App = (function () {
       student: null,
       sound: true,
       materi: { seen: [], check: { done: false, score: 0 } },
-      tour: [],
       detektif: { best: 0, done: false },
       kata: {},
       susun: {},
-      tebak: { best: 0, done: false },
       quiz: {
         tp: { best: 0, last: null, attempts: 0 },
         tka: { best: 0, last: null, attempts: 0 },
@@ -96,21 +76,21 @@ window.App = (function () {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
       const p = JSON.parse(raw);
+      delete p.tour; // progress from the removed Virtual Tour game
+      delete p.tebak; // progress from the removed Who Am I? game
       const d = defaultState();
       return {
         ...d, ...p,
         materi: { ...d.materi, ...(p.materi || {}), check: { ...d.materi.check, ...((p.materi || {}).check || {}) } },
         detektif: { ...d.detektif, ...(p.detektif || {}) },
-        tebak: { ...d.tebak, ...(p.tebak || {}) },
         quiz: {
           tp: { ...d.quiz.tp, ...((p.quiz || {}).tp || {}) },
           tka: { ...d.quiz.tka, ...((p.quiz || {}).tka || {}) },
           kuis: { ...d.quiz.kuis, ...((p.quiz || {}).kuis || {}) }
         },
-        tour: Array.isArray(p.tour) ? p.tour : [],
         kata: p.kata && typeof p.kata === 'object' ? p.kata : {},
         susun: p.susun && typeof p.susun === 'object' ? p.susun : {},
-        badges: Array.isArray(p.badges) ? p.badges : []
+        badges: Array.isArray(p.badges) ? p.badges.filter(id => BADGES.some(b => b.id === id)) : []
       };
     } catch (e) {
       return defaultState();
@@ -152,17 +132,13 @@ window.App = (function () {
   }
 
   /* ---------------- XP & LEVELS ---------------- */
-  function totalHotspots() { return D.tour.reduce((a, r) => a + r.hotspots.length, 0); }
-
   function computeXP(s) {
     let xp = 0;
     xp += s.materi.seen.length * 5;
     if (s.materi.check.done) xp += Math.round(s.materi.check.score / 4);
-    xp += s.tour.length * 3;
     xp += s.detektif.best;
     D.vocabRounds.forEach((_, i) => { const r = s.kata[i]; if (r && r.done) xp += 15 + (r.stars || 0) * 5; });
     Object.values(s.susun).forEach(v => { xp += Math.round(v / 4); });
-    xp += Math.round(s.tebak.best / 3);
     xp += Math.round(s.quiz.tp.best / 2);
     xp += s.quiz.tka.best;
     xp += Math.round(s.quiz.kuis.best / 2);
@@ -187,10 +163,6 @@ window.App = (function () {
         const p = Math.min(1, s.materi.seen.length / 5 * .7 + (s.materi.check.done ? .3 : 0));
         return { done: s.materi.check.done, progress: p, label: s.materi.check.done ? t('status.materiDone', { n: s.materi.check.score }) : t('status.materiRead', { n: s.materi.seen.length }) };
       }
-      case 'tour': {
-        const total = totalHotspots();
-        return { done: s.tour.length >= total, progress: s.tour.length / total, label: t('status.tour', { n: s.tour.length, t: total }) };
-      }
       case 'detektif': {
         const max = D.detective.length * 10;
         return { done: s.detektif.done, progress: s.detektif.done ? 1 : 0, label: s.detektif.done ? t('status.bestOf', { n: s.detektif.best, t: max }) : t('status.notPlayed') };
@@ -203,8 +175,6 @@ window.App = (function () {
         const n = Object.keys(s.susun).length;
         return { done: n >= D.arrange.length, progress: n / D.arrange.length, label: t('status.texts', { n, t: D.arrange.length }) };
       }
-      case 'tebak':
-        return { done: s.tebak.done, progress: s.tebak.done ? 1 : 0, label: s.tebak.done ? t('status.bestPoints', { n: s.tebak.best }) : t('status.notPlayed') };
       default: {
         const q = s.quiz[id];
         return { done: q.attempts > 0, progress: q.attempts > 0 ? 1 : 0, label: q.attempts > 0 ? t('status.best', { n: q.best }) : t('status.notDone') };
@@ -384,19 +354,12 @@ window.App = (function () {
   }
 
   function renderHeader() {
-    document.documentElement.lang = lang;
     document.title = `${D.settings.appName} • ${t('app.subject')}`;
     document.getElementById('xp-value').textContent = computeXP(state);
     document.getElementById('xp-pill').title = t('header.xp');
     const sb = document.getElementById('sound-btn');
     sb.textContent = state.sound ? '🔊' : '🔇';
     sb.title = t('header.sound'); sb.setAttribute('aria-label', t('header.sound'));
-    const lt = document.getElementById('lang-toggle');
-    lt.title = t('header.lang'); lt.setAttribute('aria-label', t('header.lang'));
-    lt.querySelectorAll('button').forEach(b => {
-      b.classList.toggle('on', b.dataset.l === lang);
-      b.setAttribute('aria-pressed', b.dataset.l === lang ? 'true' : 'false');
-    });
     document.getElementById('avatar-btn').title = t('header.report');
     document.getElementById('brand-sub').textContent = t('app.subject');
     document.getElementById('app-footer').textContent = t('app.footer');
@@ -412,7 +375,7 @@ window.App = (function () {
 
   function route(pattern, fn) { routes[pattern] = fn; }
 
-  function resolve(keepScroll) {
+  function resolve() {
     const hash = location.hash || '#/';
     if (guard && hash !== currentHash) {
       const msg = guard();
@@ -428,29 +391,16 @@ window.App = (function () {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     const fn = routes[path] || routes['/'];
     const el = document.getElementById('app');
-    const y = scrollY;
     el.innerHTML = '';
     el.classList.remove('page-enter'); void el.offsetWidth; el.classList.add('page-enter');
     renderNav(path);
     renderHeader();
     const res = fn(el);
     if (typeof res === 'function') cleanup = res;
-    window.scrollTo({ top: keepScroll === true ? y : 0 });
+    window.scrollTo({ top: 0 });
   }
 
   function setGuard(fn) { guard = fn; }
-
-  function setLang(l) {
-    if (l === lang) return;
-    if (guard && guard()) { toast(t('lang.blocked'), '⏳', 3500); return; }
-    lang = l;
-    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { }
-    sfx('click');
-    const modal = document.querySelector('.modal-back');
-    if (modal && modal.dataset.kind === 'identity') { modal.remove(); showIdentity(!state.student); }
-    resolve(true);
-    toast(t('lang.switched'), lang === 'id' ? '🇮🇩' : '🇬🇧', 1500);
-  }
 
   /* ---------------- STUDENT IDENTITY ---------------- */
   function showIdentity(force) {
@@ -459,7 +409,6 @@ window.App = (function () {
     let avatar = s.avatar || AVATARS[0];
     const back = document.createElement('div');
     back.className = 'modal-back';
-    back.dataset.kind = 'identity';
     back.innerHTML = `
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="id-title">
         <div class="modal-head">
@@ -518,7 +467,7 @@ window.App = (function () {
   function reportRows() {
     const s = state.student || { name: '-', kelas: '-', absen: '-' };
     const rows = [
-      [t('rep.time'), new Date().toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB')],
+      [t('rep.time'), new Date().toLocaleString('en-GB')],
       [t('rep.name'), s.name], [t('rep.class'), s.kelas], [t('rep.roll'), s.absen],
       [t('rep.xp'), computeXP(state)], [t('rep.level'), levelOf(computeXP(state)).name], [t('rep.progress'), overallProgress() + '%']
     ];
@@ -690,7 +639,6 @@ window.App = (function () {
       if (state.sound) sfx('correct');
       toast(state.sound ? t('sound.on') : t('sound.off'), state.sound ? '🔊' : '🔇', 1500);
     });
-    document.querySelectorAll('#lang-toggle button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
     window.addEventListener('hashchange', () => resolve());
     window.addEventListener('beforeunload', e => {
       if (guard && guard()) { e.preventDefault(); e.returnValue = ''; }
@@ -706,11 +654,9 @@ window.App = (function () {
 
   return {
     get state() { return state; },
-    get lang() { return lang; },
     D, MODULES, BADGES, LETTERS,
-    start, route, commit, save, setGuard, t, L,
+    start, route, commit, save, setGuard, t,
     esc, shuffle, toast, sfx, speak, confetti, stars, ring, pageHead,
-    moduleById: id => MODULES.find(m => m.id === id),
-    totalHotspots
+    moduleById: id => MODULES.find(m => m.id === id)
   };
 })();

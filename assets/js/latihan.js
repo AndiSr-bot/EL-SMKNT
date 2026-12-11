@@ -4,7 +4,7 @@
    - TKA Simulation           : exam mode (timer, question grid, "not sure" flag)
    ===================================================================== */
 (function () {
-  const { D, esc, sfx, confetti, toast, LETTERS, t, L } = App;
+  const { D, esc, sfx, confetti, toast, LETTERS, t } = App;
 
   function message(score) {
     if (score === 100) return [t('q.msg100'), t('q.sub100')];
@@ -29,12 +29,12 @@
       const ok = a === q.answer;
       return `
         <div class="review-item ${ok ? 'ok' : 'no'}">
-          <div class="r-head"><span class="chip gray">${t('q.question')} ${i + 1} • ${esc(L(q, 'label') || '')}</span><span class="chip ${ok ? 'green' : 'pink'}">${ok ? '✓ ' + t('correct') : '✗ ' + t('wrong')}</span></div>
+          <div class="r-head"><span class="chip gray">${t('q.question')} ${i + 1} • ${esc(q.label || '')}</span><span class="chip ${ok ? 'green' : 'pink'}">${ok ? '✓ ' + t('correct') : '✗ ' + t('wrong')}</span></div>
           ${stimuli && q.stimulus ? `<div class="small muted">${t('q.text')} ${esc(stimuli[q.stimulus].title)}</div>` : ''}
           <div style="font-weight:800;margin:4px 0 6px">${esc(q.question)}</div>
           <div class="ans">${t('q.yours')} <b>${a != null ? `${LETTERS[a]}. ${esc(q.options[a])}` : t('q.none')}</b></div>
           ${ok ? '' : `<div class="ans" style="color:#047857">${t('q.right')} <b>${LETTERS[q.answer]}. ${esc(q.options[q.answer])}</b></div>`}
-          <div class="exp">💬 <b>${t('q.expl')}</b> ${esc(L(q, 'explanation'))}</div>
+          <div class="exp">💬 <b>${t('q.expl')}</b> ${esc(q.explanation)}</div>
         </div>`;
     }).join('');
   }
@@ -43,12 +43,12 @@
     const mod = App.moduleById(key);
     const rec = App.state.quiz[key];
     el.innerHTML = `
-      ${App.pageHead(mod, L(quiz, 'subtitle'))}
+      ${App.pageHead(mod, quiz.subtitle)}
       <div class="card pad-lg lesson" style="max-width:720px">
         <div class="row" style="gap:20px;align-items:center">
           <div style="font-size:4rem;line-height:1">${quiz.icon}</div>
           <div style="flex:1;min-width:220px">
-            <h2 style="margin:0 0 6px">${esc(L(quiz, 'title'))}</h2>
+            <h2 style="margin:0 0 6px">${esc(quiz.title)}</h2>
             <div class="row"><span class="chip">${t('q.count', { n: quiz.questions.length })}</span>${rec.attempts ? `<span class="chip green">${t('q.best', { n: rec.best })}</span><span class="chip gray">${t('q.taken', { n: rec.attempts })}</span>` : `<span class="chip amber">${t('q.notTaken')}</span>`}</div>
           </div>
         </div>
@@ -74,14 +74,14 @@
         function show() {
           const q = qs[i];
           el.innerHTML = `
-            ${App.pageHead(mod, L(quiz, 'subtitle'))}
+            ${App.pageHead(mod, quiz.subtitle)}
             <div class="card pad-lg lesson" style="max-width:820px">
               <div class="quiz-top">
                 <span class="quiz-count">${t('q.question')} ${i + 1}/${qs.length}</span>
                 <div class="bar"><span style="width:${i / qs.length * 100}%"></span></div>
                 ${streak >= 2 ? `<span class="streak">${t('q.streak', { n: streak })}</span>` : ''}
               </div>
-              <span class="chip">${esc(L(q, 'label') || '')}</span>
+              <span class="chip">${esc(q.label || '')}</span>
               ${q.passage ? `<div class="passage" style="margin-top:12px"><div class="p-title">📄 ${esc(q.passageTitle || t('q.read'))}</div>${esc(q.passage)}</div>` : ''}
               <div class="q-text">${esc(q.question)}</div>
               <div class="options">${q.options.map((o, j) => `<button class="option" data-j="${j}"><span class="letter">${LETTERS[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>
@@ -104,7 +104,7 @@
           });
           const cheers = t('q.cheers').split('|');
           el.querySelector('#fb').innerHTML = `
-            <div class="feedback ${ok ? 'ok' : 'no'}"><strong>${ok ? cheers[Math.floor(Math.random() * cheers.length)] : t('q.notQuite')}</strong>${esc(L(q, 'explanation'))}</div>
+            <div class="feedback ${ok ? 'ok' : 'no'}"><strong>${ok ? cheers[Math.floor(Math.random() * cheers.length)] : t('q.notQuite')}</strong>${esc(q.explanation)}</div>
             <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" id="next">${i < qs.length - 1 ? t('q.next') : t('q.seeScore')}</button></div>`;
           const nb = el.querySelector('#next');
           nb.focus({ preventScroll: true });
@@ -118,7 +118,7 @@
           const [title, sub] = message(score);
           if (score >= 80) { confetti(); sfx('win'); }
           el.innerHTML = `
-            ${App.pageHead(mod, L(quiz, 'subtitle'))}
+            ${App.pageHead(mod, quiz.subtitle)}
             <div class="card pad-lg result-hero lesson">
               ${App.ring(score, score, t('q.score'), 150, score >= 80 ? 'var(--green)' : score >= 60 ? 'var(--amber)' : 'var(--red)')}
               ${App.stars(score >= 90 ? 3 : score >= 60 ? 2 : 1)}
@@ -165,7 +165,7 @@
 
       el.innerHTML = `
         <div class="exam-bar">
-          <div><span class="eyebrow">🏆 ${esc(L(quiz, 'title'))}</span><div class="exam-title">${t('tka.bar')} • <span id="pos">${t('tka.qOf', { n: 1, t: qs.length })}</span></div></div>
+          <div><span class="eyebrow">🏆 ${esc(quiz.title)}</span><div class="exam-title">${t('tka.bar')} • <span id="pos">${t('tka.qOf', { n: 1, t: qs.length })}</span></div></div>
           <div class="timer" id="timer">⏱️ --:--</div>
         </div>
         <div class="exam">
@@ -209,7 +209,7 @@
         const q = qs[cur];
         const st = quiz.stimuli[q.stimulus];
         qbox.innerHTML = `
-          <div class="row between" style="margin-bottom:12px"><span class="chip">${t('tka.qOfLong', { n: cur + 1, t: qs.length })}</span><span class="chip gray">${esc(L(q, 'label'))}</span></div>
+          <div class="row between" style="margin-bottom:12px"><span class="chip">${t('tka.qOfLong', { n: cur + 1, t: qs.length })}</span><span class="chip gray">${esc(q.label)}</span></div>
           <div class="exam-q ${st ? 'has-stim' : ''}">
             ${st ? `<div class="passage"><div class="p-title">📄 ${esc(st.title)}</div>${st.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
             <div>
@@ -278,14 +278,14 @@
 
         const comp = {};
         qs.forEach((q, k) => {
-          const lbl = L(q, 'label');
+          const lbl = q.label;
           comp[lbl] = comp[lbl] || { ok: 0, n: 0 };
           comp[lbl].n++;
           if (answers[k] === q.answer) comp[lbl].ok++;
         });
 
         el.innerHTML = `
-          ${App.pageHead(mod, L(quiz, 'subtitle'))}
+          ${App.pageHead(mod, quiz.subtitle)}
           <div class="grid grid-2">
             <div class="card pad-lg result-hero lesson">
               ${App.ring(score, score, t('tka.score'), 150, score >= 80 ? 'var(--green)' : score >= 60 ? 'var(--amber)' : 'var(--red)')}

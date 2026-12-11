@@ -2,15 +2,9 @@
 
 Panduan ini ditulis untuk pembuat aplikasi. Tidak perlu paham teknologi untuk mengikutinya. 😊
 
-Aplikasi bisa tampil dalam **Bahasa Inggris atau Bahasa Indonesia**. Siswa tinggal menekan tombol
-**EN | ID** di bagian atas layar. Pilihannya tersimpan, jadi tidak perlu diatur ulang setiap kali dibuka.
-
-- Yang ikut berganti bahasa: menu, tombol, petunjuk, pesan, dan **pembahasan soal**.
-- Yang tetap berbahasa Inggris: teks bacaan, soal, pilihan jawaban, dan kosakata, karena itu bahan
-  pelajaran Bahasa Inggrisnya.
-- Bahasa yang muncul pertama kali bisa diatur di `assets/js/data.js`, pada baris
-  `defaultLanguage: "en"` (ganti menjadi `"id"` untuk Bahasa Indonesia).
-- Selama Simulasi TKA berlangsung, bahasa tidak bisa diganti agar jawaban siswa tidak hilang.
+Seluruh tampilan aplikasi memakai **Bahasa Inggris saja**: menu, tombol, petunjuk, materi, soal,
+dan pembahasan. Tidak ada tombol ganti bahasa. Satu-satunya tulisan Bahasa Indonesia ada di game
+**Word Match**, karena di game itu siswa memang mencocokkan kata Bahasa Inggris dengan artinya.
 
 ---
 
@@ -33,14 +27,16 @@ Aplikasi bisa dibuka di **HP maupun laptop**. Tampilannya menyesuaikan ukuran la
 |---|---|
 | 🏠 **Home** (Beranda) | Sapaan untuk siswa, level & XP, progres belajar, dan koleksi lencana |
 | 📖 **Lesson** (Materi) | 6 langkah: Definition → Purpose → Structure → Language Features (kartu yang bisa dibalik) → Text Breakdown (kata sifat & kata kerja diberi warna) → Check Yourself |
-| 🎮 **Games** | Virtual Tour, Description Detective, Word Match, Sentence Order, Who Am I? |
+| 🎮 **Games** | Description Detective, Word Match, Sentence Order |
 | 📝 **Practice** (Latihan) | TP 1–5 Practice, TKA Simulation (ada waktu, nomor soal, tombol *Not sure* / ragu-ragu), Final Quiz |
 | 🏅 **Report** (Rapor) | Nilai semua kegiatan, tombol *Send Scores to Teacher* / *Download* / *Print*, dan tombol *Switch student* (ganti siswa) |
 
 **Agar siswa makin semangat:**
 - Setiap kegiatan memberi **XP (poin)**. Kalau XP-nya cukup, siswa **naik level**: Beginner → Explorer → Word Detective → Description Expert → Descriptive Master.
-- Ada **9 lencana (badges)** yang bisa dikumpulkan.
-- Jawaban benar langsung mendapat **suara, animasi, dan pembahasan**.
+- Ada **7 lencana (badges)** yang bisa dikumpulkan.
+- Di materi, latihan, dan sebagian besar game, jawaban benar langsung mendapat **suara, animasi, dan pembahasan**.
+- Khusus **Word Match**, siswa memasangkan semua kata dulu. Benar/salahnya baru terlihat setelah
+  menekan **Check answers** di akhir, lengkap dengan daftar jawaban yang benar.
 - Ada tombol 🔊 **Listen** untuk mendengar cara membaca kalimat Bahasa Inggris.
 - Suara bisa dimatikan lewat tombol 🔊 di pojok kanan atas.
 
@@ -66,11 +62,7 @@ Contoh satu soal:
 - `answer` = jawaban yang benar. **Hitungannya dimulai dari 0**: 0 = A, 1 = B, 2 = C, 3 = D
 - `explanation` = pembahasan yang muncul setelah siswa menjawab
 
-- `explanationId` = pembahasan versi Bahasa Indonesia (muncul saat aplikasi dipakai dalam Bahasa Indonesia)
-
-Bagian lain yang namanya berakhiran **Id** (misalnya `labelId`, `titleId`, `descId`) juga
-versi Bahasa Indonesia. Kalau menambah soal baru, isi juga bagian `explanationId`-nya. Kalau
-lupa, aplikasi otomatis memakai versi Bahasa Inggris.
+Tulis semuanya dalam **Bahasa Inggris**, termasuk pembahasannya.
 
 ⚠️ Hal yang perlu diperhatikan:
 - Jangan sampai **tanda kutip** `"` atau **koma** `,` terhapus.

@@ -2,7 +2,7 @@
    LESSON & EXAMPLES PAGE
    ===================================================================== */
 (function () {
-  const { D, esc, sfx, speak, confetti, LETTERS, t, L } = App;
+  const { D, esc, sfx, speak, confetti, LETTERS, t } = App;
   const M = D.materi;
 
   const STEPS = ['def', 'fungsi', 'struktur', 'kaidah', 'bedah', 'cek'];
@@ -21,7 +21,7 @@
     let step = Math.min(S.materi.seen.length, 4);
     if (S.materi.check.done) step = 0;
     let sampleIdx = 0;
-    const view = { adj: false, verb: false, struct: true, translate: false };
+    const view = { adj: false, verb: false, struct: true };
 
     el.innerHTML = `
       ${App.pageHead(mod, t('les.sub'))}
@@ -78,9 +78,8 @@
           <div class="card pad-lg lesson">
             ${eyebrow(0)}
             <h2 style="margin-top:10px">What is Descriptive Text?</h2>
-            <div class="big-quote">${esc(M.definition.en)}</div>
-            <div class="row" style="margin-top:12px">${listenBtn(M.definition.en)}<button class="btn btn-ghost btn-sm" id="tr">${t('les.showTr')}</button></div>
-            <div class="translate-box hidden" id="tr-box">${esc(M.definition.id)}</div>
+            <div class="big-quote">${esc(M.definition)}</div>
+            <div class="row" style="margin-top:12px">${listenBtn(M.definition)}</div>
             <div class="grid grid-3" style="margin-top:20px">
               ${[['🧑‍🏫', 'Person', 'My English teacher'], ['🏫', 'Place', 'Our computer lab'], ['📷', 'Thing', 'A digital camera']].map(([i, en, ex]) => `
                 <div class="card" style="text-align:center;background:var(--surface-2)">
@@ -97,9 +96,8 @@
           <div class="card pad-lg lesson">
             ${eyebrow(1)}
             <h2 style="margin-top:10px">${t('les.whyTitle')}</h2>
-            <div class="big-quote">${esc(M.socialFunction.en)}</div>
-            <div class="row" style="margin-top:12px">${listenBtn(M.socialFunction.en)}</div>
-            <div class="translate-box">🇮🇩 ${esc(M.socialFunction.id)}</div>
+            <div class="big-quote">${esc(M.socialFunction)}</div>
+            <div class="row" style="margin-top:12px">${listenBtn(M.socialFunction)}</div>
             <div class="feedback info" style="margin-top:18px"><strong>${t('les.rememberTitle')}</strong>${t('les.remember')}</div>
           </div>`;
       }
@@ -115,9 +113,8 @@
             <div class="grid grid-2">
               ${M.structure.map((s, i) => `
                 <div class="struct-card tone-${i === 0 ? 'sky' : 'pink'}">
-                  <div class="s-head"><span class="s-ico">${s.icon}</span><div><div class="s-nick">${t('les.part', { n: i + 1 })} • ${esc(L(s, 'nick'))}</div><h3 style="margin:0">${s.title}</h3></div></div>
-                  <p style="margin:10px 0 4px"><b>${esc(s.en)}</b></p>
-                  <p class="id-text" style="margin:0">🇮🇩 ${esc(s.id)}</p>
+                  <div class="s-head"><span class="s-ico">${s.icon}</span><div><div class="s-nick">${t('les.part', { n: i + 1 })} • ${esc(s.nick)}</div><h3 style="margin:0">${s.title}</h3></div></div>
+                  <p style="margin:10px 0 4px"><b>${esc(s.desc)}</b></p>
                   <div class="s-example">"${esc(s.example)}"</div>
                 </div>`).join('')}
             </div>
@@ -136,7 +133,7 @@
               ${M.features.map((f, i) => `
                 <div class="flip tone-${['purple', 'green', 'amber', 'sky'][i]}" tabindex="0" role="button" aria-label="${esc(f.title)}">
                   <div class="flip-inner">
-                    <div class="flip-face flip-front"><div class="f-ico">${f.icon}</div><h3 style="margin:8px 0 4px">${f.title}</h3><div class="small muted">${esc(L(f, 'desc'))}</div><div class="f-hint">${t('les.tapFlip')}</div></div>
+                    <div class="flip-face flip-front"><div class="f-ico">${f.icon}</div><h3 style="margin:8px 0 4px">${f.title}</h3><div class="small muted">${esc(f.desc)}</div><div class="f-hint">${t('les.tapFlip')}</div></div>
                     <div class="flip-face flip-back"><h3 style="color:#fff;margin:0">${f.title}</h3><div class="small" style="opacity:.85">${t('les.examples')}</div><div class="ex">${f.examples.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
                   </div>
                 </div>`).join('')}
@@ -156,13 +153,12 @@
               <button class="toggle ${view.struct ? 'on' : ''}" data-v="struct"><span class="dot" style="background:linear-gradient(90deg,var(--sky) 50%,var(--pink) 50%)"></span>${t('les.tStruct')}</button>
               <button class="toggle ${view.adj ? 'on' : ''}" data-v="adj"><span class="dot" style="background:#fde68a"></span>${t('les.tAdj')}</button>
               <button class="toggle ${view.verb ? 'on' : ''}" data-v="verb"><span class="dot" style="background:#a7f3d0"></span>${t('les.tVerb')}</button>
-              <button class="toggle ${view.translate ? 'on' : ''}" data-v="translate">${t('les.tTr')}</button>
             </div>
-            <div class="analyzer ${view.struct ? 'show-struct' : ''} ${view.adj ? 'show-adj' : ''} ${view.verb ? 'show-verb' : ''} ${view.translate ? 'show-translate' : ''}" style="margin-top:20px">
+            <div class="analyzer ${view.struct ? 'show-struct' : ''} ${view.adj ? 'show-adj' : ''} ${view.verb ? 'show-verb' : ''}" style="margin-top:20px">
               <div class="row between"><h3 style="margin:0">${esc(tx.title)}</h3>${listenBtn(tx.title + '. ' + plain(tx.ident) + ' ' + plain(tx.desc))}</div>
               <div style="margin-top:16px">
-                <div class="text-part ident"><span class="part-tag">IDENTIFICATION</span><p class="model-text" style="margin:0">${markup(tx.ident)}</p><p class="id-text tr">${esc(tx.identId)}</p></div>
-                <div class="text-part desc"><span class="part-tag">DESCRIPTION</span><p class="model-text" style="margin:0">${markup(tx.desc)}</p><p class="id-text tr">${esc(tx.descId)}</p></div>
+                <div class="text-part ident"><span class="part-tag">IDENTIFICATION</span><p class="model-text" style="margin:0">${markup(tx.ident)}</p></div>
+                <div class="text-part desc"><span class="part-tag">DESCRIPTION</span><p class="model-text" style="margin:0">${markup(tx.desc)}</p></div>
               </div>
               <div class="legend" style="margin-top:14px">
                 <span style="--c:var(--sky)">Identification</span><span style="--c:var(--pink)">Description</span><span style="--c:#fde68a">${t('les.lAdj')}</span><span style="--c:#a7f3d0">${t('les.lVerb')}</span>
@@ -178,8 +174,6 @@
       lesson.innerHTML = html;
 
       lesson.querySelectorAll('[data-speak]').forEach(b => b.addEventListener('click', () => speak(b.dataset.speak)));
-      const tr = lesson.querySelector('#tr');
-      if (tr) tr.addEventListener('click', () => { lesson.querySelector('#tr-box').classList.toggle('hidden'); sfx('click'); });
       lesson.querySelectorAll('.flip').forEach(f => {
         const flip = () => { f.classList.toggle('flipped'); sfx('flip'); };
         f.addEventListener('click', flip);
@@ -202,6 +196,8 @@
         const q = M.check[i];
         box.innerHTML = `
           ${eyebrow(5)}
+          <h2 style="margin-top:10px">${t('les.checkTitle')}</h2>
+          <p class="muted" style="margin:0">${t('les.checkSub', { t: M.check.length })}</p>
           <div class="quiz-top" style="margin-top:14px"><div class="bar"><span style="width:${(i / M.check.length) * 100}%"></span></div><span class="quiz-count">${i + 1}/${M.check.length}</span></div>
           <div class="q-text">${esc(q.question)}</div>
           <div class="options">${q.options.map((o, j) => `<button class="option" data-j="${j}"><span class="letter">${LETTERS[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>
@@ -220,7 +216,7 @@
           else b.classList.add('dim');
         });
         box.querySelector('#fb').innerHTML = `
-          <div class="feedback ${ok ? 'ok' : 'no'}"><strong>${ok ? t('les.ok') : t('les.no')}</strong>${esc(L(q, 'explanation'))}</div>
+          <div class="feedback ${ok ? 'ok' : 'no'}"><strong>${ok ? t('les.ok') : t('les.no')}</strong>${esc(q.explanation)}</div>
           <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn btn-primary" id="go">${i < M.check.length - 1 ? t('les.nextQ') : t('les.seeRes')}</button></div>`;
         box.querySelector('#go').addEventListener('click', () => { i++; if (i < M.check.length) show(); else finish(); });
       }
@@ -238,7 +234,7 @@
             <p class="muted">${t('les.correctOf', { n: correct, t: M.check.length })}${first ? t('les.marked') : ''}</p>
             <div class="row" style="justify-content:center">
               <button class="btn btn-ghost" id="again">${t('les.again')}</button>
-              <a class="btn btn-primary" href="#/games/tour">${t('les.toGames')}</a>
+              <a class="btn btn-primary" href="#/games">${t('les.toGames')}</a>
             </div>
           </div>`;
         box.querySelector('#again').addEventListener('click', () => runCheck(box));
